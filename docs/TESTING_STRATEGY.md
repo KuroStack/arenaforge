@@ -4,13 +4,13 @@
 
 | Purpose | Command | Audit result |
 |---|---|---|
-| Everything under Vitest | `npx vitest run` (`npm test` starts watch mode) | PASS 57/57 |
+| Everything under Vitest | `npx vitest run` (`npm test` starts watch mode) | PASS 59/59 (57 at audit; +2 frame-rate tests) |
 | Unit | `npm run test:unit` (`vitest run src/tests/unit`) | not separately run; subset of above |
 | Integration | `npm run test:integration` | not separately run; subset of above |
-| E2E | `npm run test:e2e` | **FAIL**: "No test files found" — script runs *Vitest* on `src/tests/e2e` (does not exist); Playwright is not configured |
-| Type-check | `npx tsc --noEmit` | **FAIL** 10 errors |
-| Production build | `npm run build` | **FAIL** (tsc stage) |
-| Dev server | `npm run dev` | starts; page crashes at runtime |
+| E2E | `npm run test:e2e` (`playwright test`; config `playwright.config.ts`, specs `src/tests/e2e/*.e2e.ts`, starts Vite on :5173) | PASS 2/2 after Playwright was added post-audit. First run needs `npx playwright install chromium`. Specs are named `*.e2e.ts` so Vitest does not collect them |
+| Type-check | `npx tsc --noEmit` | PASS (10 errors at audit, fixed) |
+| Production build | `npm run build` | PASS (failed at audit, fixed) |
+| Dev server | `npm run dev` | starts; page renders placeholder cube, no console errors |
 | Lint | — | not configured |
 | Visual regression | — | not configured |
 
@@ -38,10 +38,18 @@ See [IMPLEMENTATION_STATUS.md §4](IMPLEMENTATION_STATUS.md). ~17 tautological t
 
 A change may be merged only if **all** hold (mark any unavailable gate explicitly as BLOCKED with the reason):
 
-1. `npx tsc --noEmit` exit 0 (currently failing — fixing it is a prerequisite task, not a reason to skip the gate).
+1. `npx tsc --noEmit` exit 0 .
 2. `npm run build` exit 0.
 3. `npx vitest run` exit 0, no skipped/deleted/weakened tests.
 4. New/changed behaviour has tests written first and shown to fail before the fix.
 5. If simulation touched: determinism tests (§4.3) pass; `grep -rEn "from 'three'|from 'react|document\.|window\.|Math\.random|Date\.now|performance\.now" src/simulation` has no matches.
 6. If UI/renderer touched: Playwright suite passes with zero console errors (once it exists).
 7. Report per [AGENTS.md](../AGENTS.md).
+
+## 6. Additional criteria and expectations (from roadmap pack)
+
+- Gates must be reported with command, exit status and result. A missing suite/test directory is **BLOCKED**, never PASS. Inspect `package.json` and runner configs first; verify E2E runs Playwright, not Vitest.
+- Tests assert observable product behaviour; avoid tautologies and "is defined" assertions; use fresh independent fixtures; cover boundaries, invalid transitions, failure paths, repeated execution.
+- Determinism suite additionally: large/invalid deltas and catch-up backlog follow a documented policy; independent engine instances share no mutable entity references; replay matches the original at checkpoints and final outcome.
+- E2E additionally: input changes authoritative state via commands; combat, HUD health, AI, completion and restart work. Screenshot comparisons use fixed seed, viewport, DPR and stable assets; baseline updates need review.
+- Baseline-from-clean-checkout command list: `node --version`, `npm --version`, `npm ci`, `npx tsc --noEmit`, `npx vitest run`, `npm run test:unit`, `npm run test:integration`, `npm run test:e2e`, `npm run build`.

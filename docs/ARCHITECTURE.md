@@ -101,6 +101,31 @@ Other determinism facts:
 
 ## 7. PROPOSED future architecture (not implemented)
 
+Target dependency direction (supersedes the smaller diagram below; both are proposals):
+
+```mermaid
+graph TD
+  Input[Keyboard / Controller] --> Adapters[Command Adapters]
+  Policy[AI Policy] --> Adapters
+  Adapters --> Queue[Deterministic Command Queue]
+  Clock[Fixed Tick + Seeded RNG] --> Engine[Simulation Engine]
+  Queue --> Engine
+  Engine --> State[Authoritative Battle State]
+  State --> Snapshots[Read-only Snapshots / Events]
+  Snapshots --> Renderer[Three.js Presentation]
+  Snapshots --> HUD[DOM UI]
+  Snapshots --> Replay[Replay / Event Log]
+  Snapshots --> Cinematic[Cinematic Timeline]
+  Assets[Asset Pipeline] --> Renderer
+  Assets --> Blender[Optional Blender Backend]
+```
+
+**Target invariants:** (1) simulation is the only authority for gameplay state; (2) commands are the only external mutation request and are **re-validated at execution time**; (3) fixed ticks independent of frame rate; (4) rendering/animation cannot change hit results or timing; (5) AI emits commands, never state changes; (6) replays carry enough versioned data to reproduce results; (7) Blender and model providers are optional production services, never runtime dependencies of the headless simulation.
+
+**Decisions that must be made explicit:** imperative Three.js vs R3F; character/team ownership and entity identity; clock catch-up/backlog policy; RNG algorithm and state format; arena units/coordinates/collision; snapshot mutability and serialization versioning; asset manifest/GLB conventions/rig profiles; cinematic timebase and render backend interface. See [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md).
+
+Smaller sketch:
+
 ```mermaid
 graph LR
   Input[Input adapters] --> CQ[Command queue]

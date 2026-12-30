@@ -54,3 +54,9 @@ The browser entry point and the simulation are **not connected**: nothing in `sr
 ## 6. Where to read next
 
 [ARCHITECTURE.md](ARCHITECTURE.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) · [GAMEPLAY_SPECIFICATION.md](GAMEPLAY_SPECIFICATION.md) · [TESTING_STRATEGY.md](TESTING_STRATEGY.md) · [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) · [REVIEW_GUIDELINES.md](REVIEW_GUIDELINES.md) · root [AGENTS.md](../AGENTS.md)
+
+## 7. Intended outcomes and product boundaries (target, not implemented)
+
+Three outcomes: (1) learn/build robust simulation and AI systems through real implementation; (2) produce playable battles and cinematic videos from reusable assets/environments; (3) a sustainable product with publishing, analytics and validated monetization.
+
+Intended boundaries: **simulation runtime** (authoritative deterministic state) · **client/presentation** (UI, renderer, camera, VFX, input adapters) · **asset pipeline** (import, validation, rigging) · **cinematic pipeline** (scripts, timelines, shot plans, render jobs, QC) · **AI orchestration** (constrained model-assisted workflows; no authority over simulation state) · **publishing/business** (export, analytics, access control, monetization — only after product and privacy decisions). Roadmap: [roadmap/MASTER_ROADMAP.md](roadmap/MASTER_ROADMAP.md).

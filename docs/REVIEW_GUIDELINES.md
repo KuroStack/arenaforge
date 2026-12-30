@@ -40,3 +40,10 @@ Suggested direction (optional, not applied):
 ```
 
 Reports must include: gates run + results, list of what was *not* verified, and a clear statement of confidence. Reference line numbers from the revision you reviewed.
+
+## Additional review mode and checklist
+
+- Baseline reviews are **read-only**; Codex, Claude Code and Cursor should independently review the same commit.
+- Finding types: defect | gap | risk | improvement; each finding states expected vs actual.
+- Checklist: simulation authority, determinism, timing, serialization · command validation and mutation boundaries · combat/action timing and simultaneous effects · AI determinism/command boundary · renderer isolation, lifecycle, disposal · asset provenance, loading safety, fallback, memory · cinematic timelines, render job recovery, output validation · privacy/security of prompts, assets, storage, telemetry, billing · test quality, CI reliability, release recovery.
+- Final review states gates run, checks blocked/not run, critical findings, confidence and a merge-readiness recommendation.

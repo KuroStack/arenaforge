@@ -43,3 +43,12 @@ Derived from the stated product vision; numbers are placeholders to be decided.
 ## Gap summary (Intended vs Actual)
 
 Every item in Part B steps 3–12 is a gap. Steps 1–2 are partially met (data model only). See [REQUIREMENTS.md](REQUIREMENTS.md) for IDs.
+
+## Additional target-model notes and open rules
+
+- Match is created from a **versioned configuration**, seed, arena definition, participant/team mapping and character definitions; static definitions (stats, abilities, asset IDs) separate from mutable runtime state.
+- Actions = definitions + runtime instances; checked at execution time, tick-based phases, hit detection at defined active ticks, exactly-once effects, stable ordering of simultaneous events.
+- Lifecycle states: configured/ready, running, paused (if supported), completed, reset; terminal outcomes computed by the simulation; post-terminal commands have defined rejection behaviour.
+- Presentation (HUD, animation, camera, sound, VFX) is presentation-only.
+
+**Rules still requiring product decisions:** arena dimensions and collision shape · roster/team sizes/ownership · action tick semantics, cancel windows, simultaneous-hit policy · energy regeneration, costs, cooldowns · targeting geometry, facing cone, obstruction · draw/timeout/round/series rules · pause and online/latency policy if networking is ever introduced.
