@@ -1,3 +1,17 @@
+export interface CharacterData {
+  id: string
+  name: string
+  position: { x: number; z: number }
+  rotation: number
+  health: number
+  maxHealth: number
+  movementSpeed: number
+  attackRange: number
+  attackDamage: number
+  currentAction: string
+  alive: boolean
+}
+
 export class Character {
   private id: string
   private name: string
@@ -105,7 +119,7 @@ export class Character {
   }
 
   // Utility methods
-  public toJSON(): any {
+  public toJSON(): CharacterData {
     return {
       id: this.id,
       name: this.name,
@@ -121,7 +135,7 @@ export class Character {
     }
   }
 
-  public static fromJSON(data: any): Character {
+  public static fromJSON(data: CharacterData): Character {
     const char = new Character(
       data.id,
       data.name,

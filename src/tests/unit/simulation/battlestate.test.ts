@@ -19,8 +19,10 @@ describe('BattleState', () => {
     
     expect(state.getCharacters()).toHaveLength(2)
     expect(state.isGameStarted()).toBe(true)
-    expect(state.getCharacters()[0]).toBe(character1)
-    expect(state.getCharacters()[1]).toBe(character2)
+    // State owns private copies (P1-T01): equal data, not the caller's instances
+    expect(state.getCharacters()[0]).not.toBe(character1)
+    expect(state.getCharacters()[0].toJSON()).toEqual(character1.toJSON())
+    expect(state.getCharacters()[1].toJSON()).toEqual(character2.toJSON())
   })
 
   it('should reset properly', () => {
