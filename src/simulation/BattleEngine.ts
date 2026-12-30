@@ -1,4 +1,4 @@
-import { BattleState } from './BattleState'
+import { BattleState, BattleSnapshot } from './BattleState'
 import { Character } from './Character'
 import { SimulationClock } from './SimulationClock'
 import { MovementSystem } from './MovementSystem'
@@ -43,6 +43,10 @@ export class BattleEngine {
         this.movementSystem.enforceArenaBoundaries(character)
       }
     })
+  }
+
+  public getSnapshot(): BattleSnapshot {
+    return this.state.getSnapshot(this.clock.getTicks(), this.clock.getTime())
   }
 
   public getState(): BattleState {
