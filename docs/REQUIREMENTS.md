@@ -29,7 +29,7 @@ Status values: **Implemented**, **Partial**, **Missing**, **Planned** (future vi
 | ID | Description | Status | Evidence | Acceptance criteria |
 |---|---|---|---|---|
 | CHAR-001 | Character state model (id, pos, rot, health, stats) | Implemented | `Character.ts`; `character.test.ts` | Constructor defaults and getters tested |
-| CHAR-002 | Character serialisation round-trip | Partial | `Character.ts:108-139`; `character.test.ts:41-72` (doesn't assert alive/action/stats after round-trip; `toJSON` returns `any`) | Full-field equality after round-trip; typed DTO |
+| CHAR-002 | Character serialisation round-trip | Implemented post-audit (typed `CharacterData`; full-field test in `snapshot.test.ts`) | `Character.ts:108-139`; `character.test.ts:41-72` (doesn't assert alive/action/stats after round-trip; `toJSON` returns `any`) | Full-field equality after round-trip; typed DTO |
 | CHAR-003 | Character moves with velocity/speed | Missing | `MovementSystem.ts:11-22` is a no-op | Position changes at `movementSpeed*dt` along input/AI direction |
 | CHAR-004 | Facing/rotation updates | Missing | setter only | Rotation follows movement/target |
 | CHAR-005 | Distinct character models/animations | Planned | — | — |
@@ -91,7 +91,7 @@ Status values: **Implemented**, **Partial**, **Missing**, **Planned** (future vi
 | DET-002 | Same seed + inputs ⇒ identical state | Partial/untested | tests compare only `clock.getTime()` (`determinism.test.ts:22`); no randomness or state consumed | Deep-equal of full state after N ticks |
 | DET-003 | Engine consumes RNG for gameplay | Missing | `nextRandom` has no callers | At least one consumer under test |
 | DET-004 | Frame-rate independence | Implemented (see SIM-003) | see SIM-003 | See SIM-003 |
-| DET-005 | Seed normalised to uint32; no float drift | Missing | `SimulationClock.ts:10-11`, `:19-21` | Integer tick counter |
+| DET-005 | Seed normalised to uint32; no float drift | Implemented (`SeededRng.ts`, integer ticks; `seededrng.test.ts`) | `SimulationClock.ts:10-11`, `:19-21` | Integer tick counter |
 
 ## Testing (TEST)
 
@@ -100,7 +100,7 @@ Status values: **Implemented**, **Partial**, **Missing**, **Planned** (future vi
 | TEST-001 | Unit tests run via `npm run test:unit` | Implemented | 57 tests pass | exit 0 |
 | TEST-002 | Tests assert real behaviour | Partial | ~17 tautological/placeholder tests | No `expect(true)`; each test can fail |
 | TEST-003 | Integration tests across clock/engine/commands/AI/renderer | Missing | only engine+factory smoke | Per [TESTING_STRATEGY.md](TESTING_STRATEGY.md) |
-| TEST-004 | Playwright E2E | Missing | no config/tests; `npm run test:e2e` exit 1 | Config + specs for startup, controls, restart |
+| TEST-004 | Playwright E2E | Partial (post-audit: startup/canvas specs only) | `playwright.config.ts`, `src/tests/e2e/startup.e2e.ts` | Config + specs for startup, controls, restart |
 | TEST-005 | Type-check and build pass | Implemented (post-audit: tsc and build exit 0) | — | `npm run build` exit 0 |
 | TEST-006 | Lint | Missing | no ESLint | Configured and passing |
 
@@ -112,3 +112,13 @@ Status values: **Implemented**, **Partial**, **Missing**, **Planned** (future vi
 | EXT-002 | Add new character archetype via data | Missing | factory hard-codes defaults | Data-driven definitions |
 | EXT-003 | Support >2 characters | Missing | hard `length !== 2` (`BattleEngine.ts:19`) | Configurable teams |
 | EXT-004 | Blender asset pipeline / AI generation | Planned | — | — |
+
+## Target requirement catalogue (roadmap IDs; no status claimed)
+
+These come from the roadmap pack and are **targets**. Status is tracked per task in `roadmap/`; none is claimed complete unless the tables above say so. IDs are distinct from the IDs above.
+
+- **Engineering/simulation:** ENG-001 clean checkout installs, typechecks, tests, builds · SIM-101 (see SIM-001) · SIM-102 fixed integer-tick clock independent of frame partitioning · SIM-103 seeded RNG reproducible incl. save/restore · SIM-104 commands ordered and consumed deterministically at tick boundaries · SIM-105 deterministic movement respecting arena · SIM-106 full battle state serializable/restorable · SIM-107 replay from config+seed+commands reproduces final state hash
+- **Combat/lifecycle:** COM-001 typed action registry · COM-002 tick-based exactly-once action lifecycle · COM-003 execution-time validator, no mutation on reject · COM-004 deterministic hit detection/targeting · COM-005 idempotent bounded damage/mitigation/death · COM-006 deterministic serializable outcomes and restart · COM-007 ordered immutable battle event stream
+- **Player/AI:** INPUT-101 device input → normalized commands · INPUT-102 player and AI share execution-time validation · AI-101 deterministic baseline policy emitting commands only · AI-102 advanced policies evaluated against baseline · MATCH-001 explicit PvP/team ownership
+- **Presentation/assets:** RENDER-101 render snapshots without mutating simulation · RENDER-102 HUD reflects authoritative state · RENDER-103 E2E checks real behaviour not canvas presence · ASSET-001 versioned manifest/rig contract · ASSET-002 incompatible assets fall back to placeholders · ANIM-001 event/state-driven presentation-only animation · WORLD-001 reproducible seeded world generation · WORLD-002 visual variants preserve gameplay layout
+- **Cinematic/AI/release:** CINE-001 structured versioned script/scene/shot data · CINE-002 reproducible timelines · CINE-003 resumable render jobs with validated output · AI-103 schema-validated traceable model outputs with fallback · AI-104 models cannot mutate simulation · PUB-001 validated export profiles · ANALYTICS-001 privacy-controlled playback analytics · OPS-001 CI runs required gates · OPS-002 tested backup/restore/rollback
